@@ -1,102 +1,251 @@
-# M.Tech Entrance Portal (Local Development)
 
-A local full-stack starter project:
-- React + Vite frontend
-- Node.js + Express backend
-- MySQL database
-- JWT authentication + bcrypt password hashing
-- Optional Gmail SMTP using Nodemailer
+# M.Tech Entrance Examination Registration and Application Management System
 
-## Folder layout
+A full-stack web application for managing M.Tech entrance examination registrations, student applications, course selection, and administrative application verification.
+
+## Project Overview
+
+The M.Tech Entrance Portal provides a centralized platform where students can register, maintain their profiles, submit M.Tech applications, and track application status.
+
+Administrators can manage courses, view applicant records, search and filter applications, verify student applications, and maintain application status history.
+
+The application runs locally using React, Node.js, Express, and MySQL.
+
+## Key Features
+
+### Student Module
+
+- Student registration and secure login.
+- JWT-based authentication.
+- Password hashing using bcrypt.
+- Student profile management.
+- Automatic profile information retrieval.
+- M.Tech course selection.
+- Online application submission.
+- Application status tracking.
+
+### Admin Module
+
+- Secure administrator login.
+- Admin dashboard and applicant reports.
+- View complete applicant information.
+- Search applicants.
+- Filter applications by course.
+- Paginated applicant records.
+- Manage M.Tech course options.
+- Update application verification status.
+- View application status history, including administrator and timestamp.
+
+### Application Status Management
+
+The portal supports the following application statuses:
+
+- Draft
+- Submitted
+- Under Verification
+- Approved
+- Rejected
+
+Status changes are stored in the database for tracking and accountability.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React.js |
+| Build Tool | Vite |
+| Backend | Node.js |
+| API Framework | Express.js |
+| Database | MySQL 8 |
+| Authentication | JWT |
+| Password Security | bcrypt |
+| Email | Nodemailer (optional) |
+| Development Environment | VS Code |
+
+## Project Structure
 
 ```text
 MTech-Entrance-Portal/
-  client/       React frontend
-  server/       Express backend
-  database/     MySQL schema and sample courses
-  README.md
+│
+├── client/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── api.js
+│   │   ├── main.jsx
+│   │   └── style.css
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/
+│   ├── middleware/
+│   │   └── auth.js
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── student.js
+│   │   └── admin.js
+│   ├── scripts/
+│   │   └── create-admin.js
+│   ├── db.js
+│   ├── email.js
+│   ├── server.js
+│   └── .env.example
+│
+├── database/
+│   └── schema.sql
+│
+├── .gitignore
+└── README.md
 ```
 
-No cloud database or hosting is required. MySQL and the app run on your computer.
-Email sending is optional and uses internet only when SMTP is configured.
+## Database Design
 
-## 1. Requirements
+Database name: `mtech_entrance_db`
 
-Install:
-- Node.js LTS
-- MySQL Community Server
-- (Optional) MySQL Workbench
-- VS Code
+Main tables:
 
-## 2. Create the database
+| Table | Purpose |
+|---|---|
+| users | Student and administrator login details |
+| students | Student personal information |
+| courses | Available M.Tech specializations |
+| applications | Submitted entrance applications |
+| application_status_history | Application status change records |
 
-Open MySQL Workbench, open `database/schema.sql`, and execute it.
-It creates `mtech_entrance_db`, its tables, and sample M.Tech courses.
+MySQL is used for persistent storage and relational data management.
 
-## 3. Configure the backend
+## Installation and Execution
 
-Open a terminal in `server/`:
+### 1. Requirements
+
+Install the following:
+
+- Node.js
+- MySQL Community Server 8
+- MySQL Workbench (recommended)
+- Visual Studio Code
+- Git
+
+### 2. Create the Database
+
+1. Open MySQL Workbench.
+2. Open `database/schema.sql`.
+3. Execute the SQL script.
+4. Verify that `mtech_entrance_db` and its tables are created.
+
+### 3. Configure the Backend
+
+Open a terminal in the project directory:
 
 ```bash
+cd server
 npm install
 ```
 
-Copy `.env.example` to `.env` and update the MySQL settings.
+Create the environment file:
 
-Windows PowerShell:
 ```powershell
 Copy-Item .env.example .env
 ```
 
+Update the `.env` file with your local MySQL credentials and a secure JWT secret.
+
+Example configuration:
+
+```env
+PORT=5000
+CLIENT_URL=http://localhost:5173
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=mtech_entrance_db
+JWT_SECRET=your_long_random_secret
+```
+
 Start the backend:
+
 ```bash
 npm run dev
 ```
 
-Backend: http://localhost:5000
+Backend URL: `http://localhost:5000`
 
-## 4. Configure the frontend
+### 4. Configure the Frontend
 
-Open another terminal in `client/`:
+Open a second terminal:
 
 ```bash
+cd client
 npm install
 npm run dev
 ```
 
-Frontend: http://localhost:5173
+Frontend URL: `http://localhost:5173`
 
-## 5. First use
+### 5. Create an Administrator Account
 
-1. Open the frontend URL.
-2. Register a student account.
-3. Log in using the email and password created during registration.
-4. Complete the M.Tech application.
-5. To test the admin reports, create an admin account directly in MySQL only after generating a bcrypt hash, or use the provided admin setup instructions below.
+From the `server` directory:
 
-### Create an admin account
-
-In the `server/` folder, run:
 ```bash
 node scripts/create-admin.js admin@example.com StrongPassword123 "Portal Admin"
 ```
-Then log in using that email and password. Change the sample password immediately.
 
-## Email configuration (optional)
+Use the generated administrator credentials to access the admin module. Replace the sample password with a strong private password.
 
-To send registration confirmation emails, set:
-- `SMTP_HOST=smtp.gmail.com`
-- `SMTP_PORT=465`
-- `SMTP_SECURE=true`
-- `SMTP_USER=your-gmail-address`
-- `SMTP_PASS=your-16-character-google-app-password`
-- `MAIL_FROM=your-gmail-address`
+## Application Workflow
 
-Use a Google App Password, not your normal Gmail password. If SMTP is not configured, registration still works locally and the backend logs that email is not configured.
+1. Student creates an account.
+2. Student logs in.
+3. Student completes or updates their profile.
+4. Student selects an M.Tech specialization.
+5. Student submits the application.
+6. Administrator views the submitted application.
+7. Administrator verifies the application and updates its status.
+8. Student views the updated application status.
+9. Application status history records administrative changes.
 
-## Important notes
+## Security Features
 
-- This is a development starter, not a production-ready government examination portal.
-- Do not use real student personal data until security, privacy, backup, access-control and validation reviews are completed.
-- Course names are sample data. Confirm the actual M.Tech specializations and required fields with the CEO.
-- Fee payment, CAPTCHA, OTP, admit card and result modules are not included because their requirements are not confirmed.
+- JWT-based authentication.
+- bcrypt password hashing.
+- Role-based access control.
+- Protected student and administrator routes.
+- Environment-based configuration.
+- Sensitive files excluded through `.gitignore`.
+
+## Optional Email Configuration
+
+The application supports optional Gmail SMTP integration using Nodemailer.
+
+SMTP can be configured through the backend `.env` file using a Google App Password.
+
+Email functionality is not required for the core registration and application workflow.
+
+## Future Enhancements
+
+Possible future modules, subject to institutional requirements:
+
+- Email and OTP verification.
+- Online application fee payment.
+- CAPTCHA integration.
+- Admit card generation.
+- Entrance examination scheduling.
+- Examination results and merit lists.
+- Application document uploads.
+- Advanced reporting and analytics.
+
+## Project Information
+
+**Project Name:** M.Tech Entrance Examination Registration and Application Management System
+
+**Project Type:** Full-Stack Web Application
+
+**Development Mode:** Local Development
+
+**Database:** MySQL
+
+**Repository:** GitHub
+
+---
+
+*Note: This project is a local development implementation. Production deployment requires additional security, privacy, testing, backup, and institutional approval reviews.*
